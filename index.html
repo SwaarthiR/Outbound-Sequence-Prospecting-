@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outbound Cadence: Todd Agriscience / Iris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --soil:#1B1810;
+    --soil-2:#242018;
+    --paper:#F1E9D8;
+    --paper-2:#E7DDC6;
+    --sage:#5F7052;
+    --sage-deep:#48532F;
+    --wheat:#C79A2E;
+    --rust:#8B4C34;
+    --ink:#24201A;
+    --cream:#EDE6D6;
+    --line: rgba(241,233,216,0.18);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--soil);
+    color:var(--cream);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    margin:0;
+    font-weight:600;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.03em; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    max-width:920px;
+    margin:0 auto;
+    padding:96px 24px 64px;
+    text-align:left;
+  }
+  .eyebrow{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    color:var(--wheat);
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(34px,5vw,56px);
+    line-height:1.08;
+    color:var(--cream);
+    max-width:15ch;
+  }
+  .hero p.sub{
+    max-width:56ch;
+    margin-top:22px;
+    font-size:17px;
+    color:rgba(237,230,214,0.78);
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:36px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:9px 14px;
+    font-size:13px;
+    color:var(--cream);
+  }
+  .chip b{ color:var(--wheat); font-weight:500; }
+
+  .disclaimer{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 24px 40px;
+    font-size:13px;
+    color:rgba(237,230,214,0.5);
+    max-width:60ch;
+  }
+  .disclaimer a{ color:var(--wheat); }
+
+  /* ---------- CONTROLS ---------- */
+  .controls{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 24px 20px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .flip-all{
+    background:transparent;
+    border:1px solid var(--sage);
+    color:var(--cream);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    padding:10px 16px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:background 0.2s ease;
+  }
+  .flip-all:hover{ background:rgba(95,112,82,0.25); }
+  .flip-all:focus-visible{ outline:2px solid var(--wheat); outline-offset:2px; }
+  .controls .hint{
+    font-size:12.5px;
+    color:rgba(237,230,214,0.45);
+  }
+
+  /* ---------- TIMELINE ---------- */
+  .timeline-wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:20px 24px 100px;
+    position:relative;
+  }
+  .timeline-rail{
+    position:absolute;
+    left:47px;
+    top:10px;
+    bottom:60px;
+    width:2px;
+    background:linear-gradient(to bottom, var(--sage), rgba(95,112,82,0.15));
+  }
+  .touch{
+    display:grid;
+    grid-template-columns:80px 1fr;
+    gap:0;
+    margin-bottom:56px;
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .touch.in-view{ opacity:1; transform:translateY(0); }
+  .day-node{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top:6px;
+  }
+  .day-dot{
+    width:16px; height:16px;
+    border-radius:50%;
+    background:var(--soil);
+    border:2px solid var(--sage);
+    z-index:1;
+  }
+  .day-label{
+    margin-top:10px;
+    font-size:12px;
+    color:var(--wheat);
+    white-space:nowrap;
+  }
+
+  .card-scene{
+    perspective:1600px;
+  }
+  .card{
+    position:relative;
+    width:100%;
+    min-height:280px;
+    transform-style:preserve-3d;
+    transition:transform 0.7s cubic-bezier(.4,.2,.2,1);
+    cursor:pointer;
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    border-radius:6px;
+    padding:28px 30px;
+  }
+  .face.front{
+    background:var(--paper);
+    color:var(--ink);
+    border:1px solid var(--paper-2);
+  }
+  .face.back{
+    background:var(--soil-2);
+    color:var(--cream);
+    border:1px solid var(--line);
+    transform:rotateY(180deg);
+  }
+  .channel-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .channel-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:11.5px;
+    font-family:'IBM Plex Mono', monospace;
+    padding:4px 9px;
+    border-radius:3px;
+    color:#F6F2E7;
+  }
+  .tag-email{ background:var(--sage-deep); }
+  .tag-linkedin{ background:#2E4A5E; }
+  .tag-call{ background:var(--rust); }
+
+  .face.front h3{ font-size:20px; margin-bottom:6px; color:var(--ink); }
+  .subject{ font-style:italic; font-size:14px; color:#55503f; margin-bottom:16px; }
+  .body-copy{ font-size:14.5px; white-space:pre-line; color:var(--ink); }
+  .flip-hint{
+    position:absolute;
+    bottom:14px; right:18px;
+    font-size:11px;
+    color:#7c765f;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .face.back .flip-hint{ color:rgba(237,230,214,0.4); }
+
+  .face.back h4{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--wheat);
+    margin-bottom:12px;
+  }
+  .face.back p{ font-size:14.5px; color:rgba(237,230,214,0.9); }
+
+  @media (max-width: 640px){
+    .touch{ grid-template-columns:44px 1fr; }
+    .day-label{ font-size:10.5px; }
+    .timeline-rail{ left:21px; }
+    .face{ padding:22px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .touch, .card{ transition:none !important; }
+    .touch{ opacity:1; transform:none; }
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:40px 24px 60px;
+    max-width:920px;
+    margin:0 auto;
+    font-size:13px;
+    color:rgba(237,230,214,0.55);
+  }
+  footer a{ color:var(--wheat); }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="eyebrow">Outbound Sequence: Prospecting Exercise</div>
+  <h1>A 5 touch cadence built to sell Iris to farms in transition</h1>
+  <p class="sub">Todd Agriscience's Iris platform helps farms prove out an organic or regenerative transition with real data, instead of a multiyear promise. This is the outbound sequence I'd run to book discovery calls with the farms living through that gap.</p>
+  <div class="chips">
+    <div class="chip"><b>Target:</b> Specialty crop farms, 100 to 5,000 acres</div>
+    <div class="chip"><b>Persona:</b> Consulting for Farm Ops</div>
+    <div class="chip"><b>Pain:</b> 3 to 6 year transition, fragmented soil &amp; yield data</div>
+    <div class="chip"><b>Goal:</b> Book a 15 minute discovery call</div>
+  </div>
+</section>
+
+<div class="controls">
+  <button class="flip-all" id="flipAllBtn">Show what's below ground ↓</button>
+  <span class="hint">Click any card to flip it individually</span>
+</div>
+<p class="disclaimer">An independent writing sample built around Todd Agriscience's public positioning on <a href="https://toddagriscience.com/en/index/introducing-iris" target="_blank" rel="noopener">Iris</a>. Not an active campaign or affiliated with the company.</p>
+
+<div class="timeline-wrap">
+  <div class="timeline-rail"></div>
+
+  <!-- TOUCH 1 -->
+  <div class="touch">
+    <div class="day-node"><div class="day-dot"></div><div class="day-label mono">DAY 1</div></div>
+    <div class="card-scene">
+      <div class="card">
+        <div class="face front">
+          <div class="channel-row"><span class="channel-tag tag-email">✉ EMAIL</span></div>
+          <h3>Quick question about your transition timeline</h3>
+          <div class="subject">Subject: Quick question about your transition timeline</div>
+          <div class="body-copy">Hi {First Name},
+
+Most farms moving into organic or regenerative practices tell us the hardest part isn't the agronomy, it's the three to six year stretch where you're changing practices without certified yields or clean data to show for it yet.
+
+Is that gap something {Farm Name} is navigating right now, or have you already got a system for tracking it?
+
+Swaarthi</div>
+          <div class="flip-hint">click to flip →</div>
+        </div>
+        <div class="face back">
+          <h4>Why this touch works</h4>
+          <p>Opens with the prospect's real pain point instead of a pitch, so it reads as insight rather than a mail merge. Ends on a genuine either/or question: both answers ("yes, it's hard" or "we have a system") give me something to respond to, which raises reply rate versus a yes/no CTA.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOUCH 2 -->
+  <div class="touch">
+    <div class="day-node"><div class="day-dot"></div><div class="day-label mono">DAY 3</div></div>
+    <div class="card-scene">
+      <div class="card">
+        <div class="face front">
+          <div class="channel-row"><span class="channel-tag tag-linkedin">in LINKEDIN</span></div>
+          <h3>Connection note</h3>
+          <div class="subject">Channel: LinkedIn connection request</div>
+          <div class="body-copy">Hi {First Name}, saw {Farm Name}'s note about expanding cover crop acreage this season. Would love to stay connected as you go through the transition.</div>
+          <div class="flip-hint">click to flip →</div>
+        </div>
+        <div class="face back">
+          <h4>Why this touch works</h4>
+          <p>A second channel raises total sequence reply rate without adding inbox pressure. Referencing one specific, recent detail about the farm signals real research rather than a templated add, and there's no ask, which keeps it easy to accept.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOUCH 3 -->
+  <div class="touch">
+    <div class="day-node"><div class="day-dot"></div><div class="day-label mono">DAY 7</div></div>
+    <div class="card-scene">
+      <div class="card">
+        <div class="face front">
+          <div class="channel-row"><span class="channel-tag tag-email">✉ EMAIL</span></div>
+          <h3>What partner farms are doing differently</h3>
+          <div class="subject">Subject: What partner farms are doing differently</div>
+          <div class="body-copy">Hi {First Name},
+
+Following up on my note last week. A few of the farms in Iris's pilot group hit the same wall: years of soil and yield data spread across paper records, old spreadsheets, and a rotating cast of agronomists, with no single place to see if the transition is actually working.
+
+That's the problem Iris was built to solve: one system that tracks soil health, yield, and practice changes throughout the transition, so you can show buyers proof instead of a promise.
+
+Worth 15 minutes to see if it's relevant to where {Farm Name} is at?
+
+Swaarthi</div>
+          <div class="flip-hint">click to flip →</div>
+        </div>
+        <div class="face back">
+          <h4>Why this touch works</h4>
+          <p>The product only shows up on touch three, after two touches of trust building, so it lands as the answer to a problem I've already named, not a cold pitch. Social proof is framed around a shared problem, not a feature list. The CTA stays small (15 minutes) to keep the ask low.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOUCH 4 -->
+  <div class="touch">
+    <div class="day-node"><div class="day-dot"></div><div class="day-label mono">DAY 10</div></div>
+    <div class="card-scene">
+      <div class="card">
+        <div class="face front">
+          <div class="channel-row"><span class="channel-tag tag-call">☎ CALL</span></div>
+          <h3>Call + voicemail</h3>
+          <div class="subject">Opener (if answered):</div>
+          <div class="body-copy">"Hi {First Name}, this is Swaarthi from Todd Agriscience, I sent a couple of notes last week about the organic transition timeline. Do you have 60 seconds?"
+
+If yes → two discovery questions: how are they tracking soil/yield data today, and who signs off on proof of practice for buyers.
+
+Voicemail (if no answer):
+"Hi {First Name}, this is Swaarthi from Todd Agriscience. I've sent a couple of notes about tracking your transition data. I'll follow up by email, but wanted to put a voice to the name. Talk soon."
+
+Objection to expect: "We already have an agronomist."
+Response: "Iris isn't replacing them, it gives you and them a shared, provable record instead of separate notebooks."</div>
+          <div class="flip-hint">click to flip →</div>
+        </div>
+        <div class="face back">
+          <h4>Why this touch works</h4>
+          <p>Timed after three written touches, so the name is already recognized. The call opens by referencing prior emails instead of introducing cold. The voicemail is deliberately short: it humanizes the sender without pitching again, since a long voicemail gets skipped. Preparing the objection response keeps the call from stalling on the first pushback.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOUCH 5 -->
+  <div class="touch">
+    <div class="day-node"><div class="day-dot"></div><div class="day-label mono">DAY 18</div></div>
+    <div class="card-scene">
+      <div class="card">
+        <div class="face front">
+          <div class="channel-row"><span class="channel-tag tag-email">✉ EMAIL</span></div>
+          <h3>Closing the loop</h3>
+          <div class="subject">Subject: Closing the loop</div>
+          <div class="body-copy">Hi {First Name},
+
+I'll stop filling your inbox after this one. If the timing isn't right, no worries, here's Todd's Research Index, free to browse, in case it's useful as you plan out the transition either way.
+
+If tracking this becomes a priority down the line, I'm happy to pick this back up.
+
+Swaarthi</div>
+          <div class="flip-hint">click to flip →</div>
+        </div>
+        <div class="face back">
+          <h4>Why this touch works</h4>
+          <p>Removes pressure and gives value with no ask attached, which keeps the relationship open instead of ending on a rejection. Breakup emails like this reliably recover a share of prospects who went quiet earlier in the sequence: silence usually means "not now," not "no."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Part of a BDR portfolio project referencing Todd Agriscience's public Iris platform. See the companion <a href="https://swaarthir.github.io/Tracking-System-/" target="_blank" rel="noopener">Sales Pipeline Tracking System</a>.</p>
+</footer>
+
+<script>
+  // Individual card flip
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Click to flip and see the strategy behind this touch');
+    card.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); card.classList.toggle('flipped'); }
+    });
+  });
+
+  // Flip all toggle
+  const flipAllBtn = document.getElementById('flipAllBtn');
+  let allFlipped = false;
+  flipAllBtn.addEventListener('click', () => {
+    allFlipped = !allFlipped;
+    document.querySelectorAll('.card').forEach(card => {
+      card.classList.toggle('flipped', allFlipped);
+    });
+    flipAllBtn.textContent = allFlipped ? "Back to the canopy ↑" : "Show what's below ground ↓";
+  });
+
+  // Scroll reveal
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prefersReduced){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){ entry.target.classList.add('in-view'); }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.touch').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.touch').forEach(el => el.classList.add('in-view'));
+  }
+</script>
+
+</body>
+</html>
